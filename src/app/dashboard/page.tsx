@@ -1,16 +1,12 @@
 import { redirect } from "next/navigation";
 import AddHabitForm from "@/components/add-habit-form";
+import DashboardBoard, { type CheckInRow } from "@/components/dashboard-board";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import type { Habit } from "@/lib/types";
-import { deleteHabit, logout } from "./actions";
+import { logout } from "./actions";
 
 export const dynamic = "force-dynamic";
-
-const frequencyLabel: Record<Habit["target_frequency"], string> = {
-  daily: "每天",
-  weekly: "每周",
-};
 
 export default async function DashboardPage() {
   if (!getSupabaseEnv()) {
@@ -43,11 +39,13 @@ export default async function DashboardPage() {
     .select("*")
     .order("created_at", { ascending: false });
 
-  const habits = (habitsData ?? []) as Habit[];
-
-  const { count: totalCheckIns } = await supabase
+  const { data: checkInsData } = await supabase
     .from("check_ins")
-    .select("id", { count: "exact", head: true });
+    .select("habit_id, check_date")
+    .order("check_date", { ascending: false });
+
+  const habits = (habitsData ?? []) as Habit[];
+  const checkIns = (checkInsData ?? []) as CheckInRow[];
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-2xl p-6">
@@ -66,54 +64,12 @@ export default async function DashboardPage() {
         </form>
       </header>
 
-      <section className="mt-6 grid grid-cols-2 gap-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-sm text-slate-500">总打卡次数</p>
-          <p className="mt-1 text-3xl font-semibold text-slate-900">
-            {totalCheckIns ?? 0}
-          </p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-sm text-slate-500">当前连续打卡天数</p>
-          <p className="mt-1 text-3xl font-semibold text-slate-400">—</p>
-        </div>
-      </section>
-
       <section className="mt-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <h2 className="mb-3 text-sm font-medium text-slate-700">新增习惯</h2>
         <AddHabitForm />
       </section>
 
-      {habits.length === 0 ? (
-        <p className="mt-6 rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
-          还没有习惯，先在上方添加一个吧。
-        </p>
-      ) : (
-        <section className="mt-6 space-y-3">
-          {habits.map((habit) => (
-            <div
-              key={habit.id}
-              className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
-            >
-              <div>
-                <p className="font-medium text-slate-900">{habit.name}</p>
-                <p className="mt-1 text-xs text-slate-500">
-                  {frequencyLabel[habit.target_frequency] ?? habit.target_frequency}
-                </p>
-              </div>
-              <form action={deleteHabit}>
-                <input type="hidden" name="habitId" value={habit.id} />
-                <button
-                  type="submit"
-                  className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-500 hover:bg-red-50 hover:text-red-600"
-                >
-                  删除
-                </button>
-              </form>
-            </div>
-          ))}
-        </section>
-      )}
+      <DashboardBoard habits={habits} checkIns={checkIns} />
     </main>
   );
 }
