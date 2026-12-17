@@ -87,17 +87,28 @@ npm run dev
 
 ## 部署（路线 A：GitHub + Vercel）
 
-1. 代码已托管在 GitHub：<https://github.com/lixin790/habit-tracker>
-2. 登录 [Vercel](https://vercel.com/new)，选择 **Import Git Repository**，导入 `lixin790/habit-tracker`
-3. Framework Preset 自动识别为 Next.js，Build Command / Output 保持默认
-4. 在 **Environment Variables** 中配置（Production / Preview / Development 均勾选）：
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-5. 点击 **Deploy**，等待构建完成，获得 `https://<project>.vercel.app` 地址
-6. 在 Supabase 控制台 → **Authentication → URL Configuration**：
-   - Site URL 填 `https://<project>.vercel.app`
-   - Redirect URLs 添加 `https://<project>.vercel.app/auth/confirm`
-   （邮箱确认开启时用于确认链接回跳；关闭 Confirm email 时不影响登录）
+- GitHub 仓库：<https://github.com/lixin790/habit-tracker>
+- Vercel 生产地址：<https://habit-tracker-blond-mu.vercel.app>
+  （Vercel 控制台显示 Deployed to Production，构建耗时约 45 秒）
+
+### 部署步骤（已执行）
+
+1. Vercel 使用 GitHub 账号连接 GitHub App（仅授权 `lixin790/habit-tracker` 一个仓库）
+2. 导入仓库，Project Name 为 `habit-tracker`，Framework Preset 自动识别为 Next.js
+3. 在 **Environment Variables** 中配置（Production 与 Preview）：
+   - `NEXT_PUBLIC_SUPABASE_URL=https://rqcdocxfuukyimmkiifd.supabase.co`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable key>`
+4. 点击 **Create Project → Deploy**，构建成功
+5. （可选）在 Supabase 控制台 → **Authentication → URL Configuration**：
+   - Site URL 填 `https://habit-tracker-blond-mu.vercel.app`
+   - Redirect URLs 添加 `https://habit-tracker-blond-mu.vercel.app/auth/confirm`
+   （邮箱确认开启时用于确认链接回跳；当前项目关闭了 Confirm email，不影响登录）
+
+### 访问说明
+
+本机网络下 `*.vercel.app` 域名存在 DNS 污染（解析到非 Vercel 地址`154.83.15.20`），直接访问会超时。
+- 本地演示请使用 `npm run dev` 打开 `http://localhost:3000`（功能完全一致）
+- 需要访问线上地址时，请使用可访问 Vercel 的网络/代理，或在 Vercel 项目设置中绑定自定义域名
 
 ## 演示说明（本地 / 录屏用）
 
