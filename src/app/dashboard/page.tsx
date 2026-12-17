@@ -1,99 +1,119 @@
-const sampleHabits = [
-  { id: 1, name: "每天阅读 20 分钟", frequency: "每天", done: true, streak: 5 },
-  { id: 2, name: "每周跑步 3 次", frequency: "每周 3 次", done: false, streak: 2 },
-];
+import { redirect } from "next/navigation";
+import AddHabitForm from "@/components/add-habit-form";
+import { createClient } from "@/lib/supabase/server";
+import { getSupabaseEnv } from "@/lib/supabase/env";
+import type { Habit } from "@/lib/types";
+import { deleteHabit, logout } from "./actions";
 
-export default function DashboardPage() {
+export const dynamic = "force-dynamic";
+
+const frequencyLabel: Record<Habit["target_frequency"], string> = {
+  daily: "每天",
+  weekly: "每周",
+};
+
+export default async function DashboardPage() {
+  if (!getSupabaseEnv()) {
+    return (
+      <main className="flex min-h-screen items-center justify-center p-6">
+        <div className="w-full max-w-md rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-800">
+          <h1 className="text-base font-semibold">尚未配置 Supabase 环境变量</h1>
+          <p className="mt-2">
+            请在项目根目录的 <code className="rounded bg-amber-100 px-1">.env.local</code>{" "}
+            中填写 <code className="rounded bg-amber-100 px-1">NEXT_PUBLIC_SUPABASE_URL</code> 和{" "}
+            <code className="rounded bg-amber-100 px-1">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>，
+            然后重启 <code className="rounded bg-amber-100 px-1">npm run dev</code>。
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const { data: habitsData } = await supabase
+    .from("habits")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  const habits = (habitsData ?? []) as Habit[];
+
+  const { count: totalCheckIns } = await supabase
+    .from("check_ins")
+    .select("id", { count: "exact", head: true });
+
   return (
     <main className="mx-auto min-h-screen w-full max-w-2xl p-6">
       <header className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">我的习惯</h1>
-          <p className="mt-1 text-sm text-slate-500">坚持每日打卡</p>
+          <p className="mt-1 text-sm text-slate-500">{user.email}</p>
         </div>
-        <button
-          type="button"
-          disabled
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-500 disabled:opacity-70"
-        >
-          登出（阶段 2 接入）
-        </button>
+        <form action={logout}>
+          <button
+            type="submit"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+          >
+            退出登录
+          </button>
+        </form>
       </header>
 
       <section className="mt-6 grid grid-cols-2 gap-4">
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <p className="text-sm text-slate-500">总打卡次数</p>
-          <p className="mt-1 text-3xl font-semibold text-slate-900">12</p>
+          <p className="mt-1 text-3xl font-semibold text-slate-900">
+            {totalCheckIns ?? 0}
+          </p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-sm text-slate-500">最长连续打卡天数</p>
-          <p className="mt-1 text-3xl font-semibold text-slate-900">5</p>
+          <p className="text-sm text-slate-500">当前连续打卡天数</p>
+          <p className="mt-1 text-3xl font-semibold text-slate-400">—</p>
         </div>
       </section>
 
       <section className="mt-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <h2 className="text-sm font-medium text-slate-700">新增习惯</h2>
-        <form className="mt-3 flex flex-col gap-3 sm:flex-row">
-          <input
-            name="name"
-            placeholder="习惯名称，如：每天喝 8 杯水"
-            className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-500"
-          />
-          <select
-            name="frequency"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-500"
-          >
-            <option value="daily">每天</option>
-            <option value="weekly">每周</option>
-          </select>
-          <button
-            type="button"
-            disabled
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-          >
-            添加
-          </button>
-        </form>
+        <h2 className="mb-3 text-sm font-medium text-slate-700">新增习惯</h2>
+        <AddHabitForm />
       </section>
 
-      <section className="mt-6 space-y-3">
-        {sampleHabits.map((habit) => (
-          <div
-            key={habit.id}
-            className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
-          >
-            <div>
-              <p className="font-medium text-slate-900">{habit.name}</p>
-              <p className="mt-1 text-xs text-slate-500">
-                {habit.frequency} · 连续 {habit.streak} 天
-              </p>
+      {habits.length === 0 ? (
+        <p className="mt-6 rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
+          还没有习惯，先在上方添加一个吧。
+        </p>
+      ) : (
+        <section className="mt-6 space-y-3">
+          {habits.map((habit) => (
+            <div
+              key={habit.id}
+              className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <div>
+                <p className="font-medium text-slate-900">{habit.name}</p>
+                <p className="mt-1 text-xs text-slate-500">
+                  {frequencyLabel[habit.target_frequency] ?? habit.target_frequency}
+                </p>
+              </div>
+              <form action={deleteHabit}>
+                <input type="hidden" name="habitId" value={habit.id} />
+                <button
+                  type="submit"
+                  className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-500 hover:bg-red-50 hover:text-red-600"
+                >
+                  删除
+                </button>
+              </form>
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled
-                className={`rounded-lg px-3 py-1.5 text-sm ${
-                  habit.done
-                    ? "bg-emerald-100 text-emerald-700"
-                    : "border border-slate-300 text-slate-600"
-                } disabled:opacity-70`}
-              >
-                {habit.done ? "已打卡" : "打卡"}
-              </button>
-              <button
-                type="button"
-                disabled
-                className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-400 disabled:opacity-70"
-              >
-                删除
-              </button>
-            </div>
-          </div>
-        ))}
-      </section>
-      <p className="mt-6 text-center text-xs text-slate-400">
-        当前为静态示例页面，阶段 2/3 接入 Supabase 后替换为真实数据。
-      </p>
+          ))}
+        </section>
+      )}
     </main>
   );
 }
