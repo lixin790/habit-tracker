@@ -49,33 +49,37 @@ export default async function DashboardPage() {
   const avatarText = (user.email ?? "U").slice(0, 1).toUpperCase();
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-100 via-indigo-50 to-emerald-50">
+    <main className="bg-grid min-h-screen bg-gradient-to-br from-slate-100 via-indigo-50 to-emerald-50">
       <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
-        <header className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-emerald-500 text-base font-semibold text-white">
-              {avatarText}
-            </span>
-            <div>
-              <h1 className="text-xl font-semibold text-slate-900">我的习惯</h1>
-              <p className="mt-0.5 text-xs text-slate-500">
-                当前账号：{user.email}
-              </p>
+        <header className="animate-fade-up relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-500 p-5 text-white shadow-lg shadow-indigo-200/60">
+          <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/10" />
+          <div className="pointer-events-none absolute -bottom-12 left-1/3 h-32 w-32 rounded-full bg-white/10" />
+          <div className="relative flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/20 text-base font-semibold ring-2 ring-white/40">
+                {avatarText}
+              </span>
+              <div className="min-w-0">
+                <h1 className="text-xl font-semibold">我的习惯</h1>
+                <p className="mt-0.5 truncate text-xs text-white/80">
+                  当前账号：{user.email}
+                </p>
+              </div>
             </div>
+            <form action={logout}>
+              <button
+                type="submit"
+                className="shrink-0 rounded-lg border border-white/40 bg-white/10 px-3 py-2 text-sm text-white transition hover:bg-white/20"
+              >
+                退出登录
+              </button>
+            </form>
           </div>
-          <form action={logout}>
-            <button
-              type="submit"
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-50"
-            >
-              退出登录
-            </button>
-          </form>
         </header>
 
-        <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="mb-3 flex items-start gap-2">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-600">
+        <section className="animate-fade-up mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="mb-3 flex items-start gap-2.5">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-600">
               1
             </span>
             <div>
