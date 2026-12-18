@@ -45,6 +45,11 @@ export default function DashboardBoard({
     calcCurrentStreak(datesByHabit.get(habit.id) ?? [], today ?? "")
   );
   const overallStreak = streaks.length > 0 ? Math.max(...streaks) : 0;
+  const doneCount =
+    today === null
+      ? 0
+      : habits.filter((h) => datesByHabit.get(h.id)?.includes(today)).length;
+  const donePercent = habits.length > 0 ? Math.round((doneCount / habits.length) * 100) : 0;
 
   async function handleToggle(habitId: string, currentlyDone: boolean) {
     if (!today) {
@@ -61,79 +66,160 @@ export default function DashboardBoard({
 
   return (
     <>
-      <section className="mt-6 grid grid-cols-2 gap-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-sm text-slate-500">总打卡次数</p>
-          <p className="mt-1 text-3xl font-semibold text-slate-900">
-            {checkIns.length}
-          </p>
+      <section className="mt-5 grid grid-cols-2 gap-3">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+              <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
+                <path d="M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <p className="text-sm text-slate-500">总打卡次数</p>
+          </div>
+          <p className="mt-2 text-3xl font-semibold text-slate-900">{checkIns.length}</p>
+          <p className="mt-1 text-xs text-slate-400">所有习惯累计打卡次数</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-sm text-slate-500">当前连续打卡天数</p>
-          <p className="mt-1 text-3xl font-semibold text-slate-900">
-            {overallStreak}
-          </p>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-50 text-orange-500">
+              <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
+                <path d="M12 3c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-1.5.7-2.6 1.6-3.5.2 1 .8 1.8 1.6 2.2C11.4 7.8 11 5.5 12 3Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M12 21a6 6 0 0 0 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.35" />
+              </svg>
+            </span>
+            <p className="text-sm text-slate-500">当前连续打卡天数</p>
+          </div>
+          <p className="mt-2 text-3xl font-semibold text-slate-900">{overallStreak}</p>
+          <p className="mt-1 text-xs text-slate-400">所有习惯中的最长连续天数</p>
         </div>
       </section>
 
-      {error && (
-        <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
-          {error}
-        </p>
-      )}
-
-      {habits.length === 0 ? (
-        <p className="mt-6 rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
-          还没有习惯，先在上方添加一个吧。
-        </p>
-      ) : (
-        <section className="mt-6 space-y-3">
-          {habits.map((habit, index) => {
-            const done =
-              today !== null &&
-              (datesByHabit.get(habit.id)?.includes(today) ?? false);
-            const pending = pendingId === habit.id;
-            return (
-              <div
-                key={habit.id}
-                className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
-              >
-                <div>
-                  <p className="font-medium text-slate-900">{habit.name}</p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {frequencyLabel[habit.target_frequency] ??
-                      habit.target_frequency}
-                    {" · "}连续 {streaks[index]} 天
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleToggle(habit.id, done)}
-                    disabled={today === null || pending}
-                    className={`rounded-lg px-3 py-1.5 text-sm disabled:opacity-60 ${
-                      done
-                        ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
-                        : "border border-slate-300 text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    {pending ? "处理中..." : done ? "取消打卡" : "打卡"}
-                  </button>
-                  <form action={deleteHabit}>
-                    <input type="hidden" name="habitId" value={habit.id} />
-                    <button
-                      type="submit"
-                      className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-500 hover:bg-red-50 hover:text-red-600"
-                    >
-                      删除
-                    </button>
-                  </form>
-                </div>
+      <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex items-start gap-2">
+          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-semibold text-emerald-600">
+            2
+          </span>
+          <div className="flex-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-slate-800">今日打卡</h2>
+              {today && (
+                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs text-slate-500">
+                  今天 {today}
+                </span>
+              )}
+            </div>
+            <p className="mt-0.5 text-xs text-slate-400">
+              {habits.length === 0
+                ? "先在上方添加一个习惯，这里会出现打卡按钮"
+                : `今日已完成 ${doneCount} / ${habits.length} 个习惯，点击「打卡」记录今天，点「取消打卡」可撤销`}
+            </p>
+            {habits.length > 0 && (
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all"
+                  style={{ width: `${donePercent}%` }}
+                />
               </div>
-            );
-          })}
-        </section>
-      )}
+            )}
+          </div>
+        </div>
+
+        {error && (
+          <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
+            {error}
+          </p>
+        )}
+
+        {habits.length === 0 ? (
+          <div className="mt-4 flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-4 py-8 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-slate-400 shadow-sm">
+              <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </span>
+            <p className="mt-3 text-sm font-medium text-slate-600">还没有习惯</p>
+            <p className="mt-1 max-w-xs text-xs text-slate-400">
+              在上方「新增习惯」输入名称并点击添加，例如「每天喝 8 杯水」，添加后即可在此处打卡。
+            </p>
+          </div>
+        ) : (
+          <ul className="mt-4 space-y-3">
+            {habits.map((habit, index) => {
+              const done =
+                today !== null &&
+                (datesByHabit.get(habit.id)?.includes(today) ?? false);
+              const pending = pendingId === habit.id;
+              return (
+                <li
+                  key={habit.id}
+                  className={`rounded-xl border p-4 transition ${
+                    done
+                      ? "border-emerald-200 bg-emerald-50/60"
+                      : "border-slate-200 bg-white"
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-medium text-slate-900">{habit.name}</p>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-xs ${
+                            done
+                              ? "bg-emerald-100 text-emerald-700"
+                              : "bg-slate-100 text-slate-500"
+                          }`}
+                        >
+                          {done ? "今日已打卡" : today ? "今日待打卡" : "加载中"}
+                        </span>
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                        <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-indigo-600">
+                          {frequencyLabel[habit.target_frequency] ??
+                            habit.target_frequency}
+                        </span>
+                        <span>连续 {streaks[index]} 天</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleToggle(habit.id, done)}
+                        disabled={today === null || pending}
+                        className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                          done
+                            ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
+                            : "bg-slate-900 text-white hover:bg-slate-700"
+                        }`}
+                      >
+                        {done ? (
+                          <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
+                            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                          </svg>
+                        ) : (
+                          <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
+                            <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        )}
+                        {pending ? "处理中..." : done ? "取消打卡" : "打卡"}
+                      </button>
+                      <form action={deleteHabit}>
+                        <input type="hidden" name="habitId" value={habit.id} />
+                        <button
+                          type="submit"
+                          title="删除该习惯及其打卡记录"
+                          className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                        >
+                          删除
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
     </>
   );
 }

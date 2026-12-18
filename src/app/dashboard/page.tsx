@@ -46,30 +46,54 @@ export default async function DashboardPage() {
 
   const habits = (habitsData ?? []) as Habit[];
   const checkIns = (checkInsData ?? []) as CheckInRow[];
+  const avatarText = (user.email ?? "U").slice(0, 1).toUpperCase();
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-2xl p-6">
-      <header className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-900">我的习惯</h1>
-          <p className="mt-1 text-sm text-slate-500">{user.email}</p>
-        </div>
-        <form action={logout}>
-          <button
-            type="submit"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
-          >
-            退出登录
-          </button>
-        </form>
-      </header>
+    <main className="min-h-screen bg-gradient-to-br from-slate-100 via-indigo-50 to-emerald-50">
+      <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
+        <header className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-emerald-500 text-base font-semibold text-white">
+              {avatarText}
+            </span>
+            <div>
+              <h1 className="text-xl font-semibold text-slate-900">我的习惯</h1>
+              <p className="mt-0.5 text-xs text-slate-500">
+                当前账号：{user.email}
+              </p>
+            </div>
+          </div>
+          <form action={logout}>
+            <button
+              type="submit"
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-50"
+            >
+              退出登录
+            </button>
+          </form>
+        </header>
 
-      <section className="mt-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <h2 className="mb-3 text-sm font-medium text-slate-700">新增习惯</h2>
-        <AddHabitForm />
-      </section>
+        <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="mb-3 flex items-start gap-2">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-600">
+              1
+            </span>
+            <div>
+              <h2 className="text-sm font-semibold text-slate-800">新增习惯</h2>
+              <p className="mt-0.5 text-xs text-slate-400">
+                输入习惯名称并选择目标频率（每天 / 每周），点击「添加」即可保存
+              </p>
+            </div>
+          </div>
+          <AddHabitForm />
+        </section>
 
-      <DashboardBoard habits={habits} checkIns={checkIns} />
+        <DashboardBoard habits={habits} checkIns={checkIns} />
+
+        <p className="mt-6 text-center text-xs text-slate-400">
+          提示：数据仅当前登录账号可见，其他账号无法查看或修改你的习惯与打卡记录
+        </p>
+      </div>
     </main>
   );
 }
